@@ -209,7 +209,9 @@ def __compute_order_state_single(
     requested = _output.requested.value
 
     if responses.modified:
-        if responses.order_responses.modified:
+        # From hgraph 0.9.36 a field that has never had a value can read as modified
+        # when the bundle first binds, so check valid as well.
+        if responses.order_responses.valid and responses.order_responses.modified:
             order_responses = responses.order_responses.value
             order_responses = {response.version: response for response in order_responses}
             _state.pending_requests = [request for request in _state.pending_requests if
@@ -225,7 +227,7 @@ def __compute_order_state_single(
                 requested, delta = apply_requested_single_leg(requested, request)
                 out_requested.update(delta)
 
-        if responses.order_events.modified:
+        if responses.order_events.valid and responses.order_events.modified:
             order_events = responses.order_events.value
             for order_event in order_events:
                 confirmed, delta = apply_event_single_leg(confirmed, order_event)
